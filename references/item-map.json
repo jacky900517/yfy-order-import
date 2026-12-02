@@ -8,7 +8,8 @@
     "小白菜"
    ],
    "codes": [
-    "FAA0213TWBZ"
+    "FAA0213TWBZ",
+    "FAA0011TWBZ"
    ]
   },
   {
@@ -297,7 +298,9 @@
    "customerNames": [
     "九層塔"
    ],
-   "codes": []
+   "codes": [
+    "FAG0066TWBZ"
+   ]
   },
   {
    "itemId": 32,

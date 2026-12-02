@@ -2,7 +2,7 @@
 """把永豐餘給的每週訂貨單（Excel）轉成訂單頁可以匯入的檔案。
 
 用法（需要 Python 3.9 以上與 openpyxl；Windows 用 python 或 py -3，macOS 用 python3）：
-    python scripts/parse_yfy_order.py <訂貨單.xlsx> [--out 匯入檔.json]
+    python scripts/parse_yfy_order.py <訂貨單.xlsx> [--out 匯入檔.json] [--print-out 整理版.xlsx]
 
 做的事：
 1. 靠關鍵字找位置，不靠固定的列號欄號：出貨日（「11/30 週一到貨…」）、太陽日（「…編號#57」）、
@@ -11,6 +11,7 @@
 3. 品項用對方的項目代碼對應到我們的品項（references/item-map.json）；沒有代碼的（百寶、裸菜）用對照表裡確認過的品名。
    對不到的品項不猜，列在 unresolved，由使用者確認後加進對照表再跑一次。
 4. 全部對得上才寫出匯入檔；有問題（problems）或有對不到的品項（unresolved）就不寫，離開碼 2。
+5. 寫出匯入檔時，同時寫一份整理版 Excel（scripts/print_sheet.py）給現場列印紙本；它只給人看，系統不讀它。
 
 輸出的匯入檔格式見 references/import-format.md。這支程式只讀 Excel、不連資料庫、不改系統裡的任何資料。
 """
@@ -188,12 +189,13 @@ def parse_grid(grid: list[list], item_map: dict, file_name: str = "", today: dat
         entry["where"].append(f"{where}（{POINT_LABELS[point]}）")
         return None
 
-    def add_order(point: str, slot: int, raw_name: str, code: str, quantity: float, row_number: int):
+    def add_order(point: str, slot: int, raw_name: str, code: str, quantity: float, row_number: int, spec=""):
         where = f"{day['label']} 第 {row_number} 列"
         target = resolve(raw_name, code, point, where)  # (品項, 細分)；對不到是 None
         day["lines"].append({
             "point": point, "slot": slot, "itemId": target[0] if target else None, "variant": target[1] if target else 0,
             "quantity": tidy(quantity), "name": raw_name, "code": text(code).upper(), "row": row_number,
+            "spec": text(spec),  # 單品規格：只給整理版 Excel（列印用）顯示，不進匯入檔
         })
 
     for row_index, row in enumerate(grid):
@@ -277,7 +279,8 @@ def parse_grid(grid: list[list], item_map: dict, file_name: str = "", today: dat
             elif store_sum and abs(total - store_sum) > 1e-6:
                 problems.append(f"{day['label']} {block['code']}「{first}」合計 {tidy(total)} 和各門市加總 {tidy(store_sum)} 不一樣（第 {row_number} 列）。")
             if total > 0:
-                add_order(POINT_GENERAL, block["slot"], first, cell(row, header.get("項目代碼")), total, row_number)
+                add_order(POINT_GENERAL, block["slot"], first, cell(row, header.get("項目代碼")), total, row_number,
+                          spec=cell(row, header.get("單品規格")))
         elif section == "baibao":
             if header is None or day.get("edited"):
                 continue  # 整理過的出貨日已經請使用者改給原始檔，不再逐列報百寶的問題
@@ -295,7 +298,8 @@ def parse_grid(grid: list[list], item_map: dict, file_name: str = "", today: dat
                 if code not in slots:
                     problems.append(f"{day['label']}：百寶的太陽日 {code} 不在這一天的太陽日（{'、'.join(slots) or '沒有'}）裡。")
                     continue
-                add_order(POINT_BAIBAO, slots[code], first, baibao_codes.get(normalize_name(first), ""), quantity, row_number)
+                add_order(POINT_BAIBAO, slots[code], first, baibao_codes.get(normalize_name(first), ""), quantity, row_number,
+                          spec=cell(row, header.get("規格")))
         elif section == "loose":
             if header is None:
                 continue
@@ -459,6 +463,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="把永豐餘的訂貨單 Excel 轉成訂單頁的匯入檔")
     parser.add_argument("xlsx", help="永豐餘給的訂貨單（原始檔，不用先整理）")
     parser.add_argument("--out", help="匯入檔要存到哪裡；預設是原檔旁邊的「<檔名>.訂單匯入.json」")
+    parser.add_argument("--print-out", help="整理版 Excel（列印用）要存到哪裡；預設是原檔旁邊的「<檔名>.整理.xlsx」")
     parser.add_argument("--item-map", default=str(ITEM_MAP_PATH), help="品項對照表（預設用 skill 裡的）")
     args = parser.parse_args(argv)
     # Windows 的主控台預設不是 UTF-8，品名裡的字可能印不出來：一律用 UTF-8 輸出。
@@ -487,6 +492,16 @@ def main(argv=None) -> int:
     out = Path(args.out).expanduser() if args.out else source.with_name(f"{source.stem}.訂單匯入.json")
     out.write_text(json.dumps(result["importFile"], ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"匯入檔已寫到：{out}")
+    # 整理版 Excel：給現場列印紙本用。寫不出來（例如檔案正被 Excel 開著）不影響匯入檔，只提醒。
+    print_out = Path(args.print_out).expanduser() if args.print_out else source.with_name(f"{source.stem}.整理.xlsx")
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import print_sheet
+
+        print_sheet.write_print_sheet(result, print_out, display_name=normalize_name)
+        print(f"整理版 Excel（列印用）已寫到：{print_out}")
+    except OSError as error:
+        print(f"整理版 Excel 沒有寫出來（{error}）：如果這個檔案正用 Excel 開著，請關掉後再跑一次。匯入檔不受影響。")
     print(f"這一週：{result['weekStart']} 起。到永豐餘頁的「訂單」分頁按「匯入訂貨單」選這個檔案，檢查後保存。")
     return 0
 

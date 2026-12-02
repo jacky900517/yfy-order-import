@@ -6,6 +6,8 @@
 - 核對不能被跳過：合計≠各門市加總、解析結果≠表上的總數、日期和星期對不上，都不能寫出匯入檔。
 - 對不到的品項（新的項目代碼、沒看過的品名）不猜，也不寫出匯入檔。
 - 對照表本身沒有矛盾（一個代碼只對到一個品項或一種細分），經過讀 Excel 那一層結果也一樣。
+- 整理版 Excel（列印紙本用，scripts/print_sheet.py）上的數量和匯入檔是同一份：每個太陽日的數量在對的欄、一個出貨日一頁；
+  有問題不寫匯入檔時也不寫整理版；把整理版當成訂貨單再丟回來會被拒絕（不會被解析成另一份訂單）。
 （對照表的品項／細分編號有沒有對到系統裡真的存在的品項，由系統匯入時檢查：編號不存在整份不匯入。）
 """
 import importlib.util
@@ -222,6 +224,62 @@ class YfyOrderImportTest(unittest.TestCase):
             map_path.write_text(json.dumps({"items": []}), encoding="utf-8")
             self.assertEqual(parser.main([str(path), "--out", str(out), "--item-map", str(map_path)]), 2)
             self.assertFalse(out.exists())
+
+    def test_the_print_sheet_carries_the_same_quantities_one_delivery_day_per_page(self):
+        import openpyxl
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / FILE_NAME
+            book = openpyxl.Workbook()
+            for row in sheet():
+                book.active.append(row)
+            book.save(path)
+            map_path = Path(folder) / "map.json"
+            map_path.write_text(json.dumps({"items": [
+                {"itemId": A_CAI, "ourName": "A菜", "customerNames": ["A菜"], "codes": ["FAA0209TWBZ"]},
+                {"itemId": NAI_BAI, "ourName": "奶白", "customerNames": ["奶油白菜"], "codes": ["FAA0264TWBZ", "FAA0162TWBZ"]},
+                {"itemId": TIAN_CAI, "ourName": "山菠菜", "customerNames": ["菾菜"], "codes": ["FAA0247TWBZ"]},
+                {"itemId": CABBAGE, "ourName": "高麗菜", "customerNames": ["高麗菜"], "codes": []},
+            ]}, ensure_ascii=False), encoding="utf-8")
+            tidy = path.with_name(f"{path.stem}.整理.xlsx")
+            self.assertEqual(parser.main([str(path), "--item-map", str(map_path)]), 0)
+            page = openpyxl.load_workbook(tidy).active
+            rows = []
+            for row in page.iter_rows(values_only=True):
+                cells = list(row)
+                while cells and cells[-1] is None:
+                    cells.pop()
+                rows.append(cells)
+            # 週一：一般（兩個太陽日各一欄、合計、各太陽日小計）→ 百寶（欄位和上面對齊）→ 裸菜；週五只有一個太陽日。
+            self.assertEqual(rows, [
+                ["11/30 週一到貨三貴"],
+                ["品項", "單品規格", "#57", "#51", "合計"],
+                ["A菜", "250克/1包", 100, 100, 200],
+                ["奶油白菜", "250克/1包", 130, None, 130],
+                ["零售總數", None, 230, 100, 330],
+                ["百寶"],
+                ["品項", "規格", "#57", "#51", "合計"],
+                ["奶油白菜", "280克/1包", 29, 22, 51],
+                ["百寶總數", None, 29, 22, 51],
+                ["裸菜"],
+                ["品項", "數量", "單位"],
+                ["高麗菜", 40.5, "公斤"],
+                ["總計", 40.5, "公斤"],
+                ["12/04 週五到貨三貴"],
+                ["品項", "單品規格", "#54", "合計"],
+                ["菾菜", "250克/1包", 30, 30],
+                ["零售總數", None, 30, 30],
+            ])
+            # 一個出貨日一頁：換頁在週五的標題前面；橫式。
+            self.assertEqual(([entry.id for entry in page.row_breaks.brk], page.page_setup.orientation), ([13], "landscape"))
+            # 把整理版當成訂貨單丟回來：拒絕，不寫任何檔案。
+            self.assertEqual(parser.main([str(tidy), "--item-map", str(map_path)]), 2)
+            self.assertEqual(sorted(entry.name for entry in Path(folder).iterdir() if "整理" in entry.name), [tidy.name])
+            # 有對不到的品項：匯入檔和整理版都不寫。
+            tidy.unlink()
+            path.with_name(f"{path.stem}.訂單匯入.json").unlink()
+            map_path.write_text(json.dumps({"items": []}), encoding="utf-8")
+            self.assertEqual(parser.main([str(path), "--item-map", str(map_path)]), 2)
+            self.assertEqual(sorted(entry.name for entry in Path(folder).iterdir()), sorted([path.name, "map.json"]))
 
 
 if __name__ == "__main__":

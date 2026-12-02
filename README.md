@@ -11,6 +11,7 @@
 2. 核對：每一列的合計＝各門市加總、各太陽日合計＝表上的「零售總數」「百寶總數」、日期和星期對得上。
 3. 把對方的項目代碼對到我們系統的品項（`references/item-map.json`）。
 4. 全部對得上才產生匯入檔（JSON），並列出核對表給你看。
+5. 同時產生一份**整理版 Excel**（一個出貨日一頁、A4 橫式），要紙本作業時直接列印。
 
 它**不會**登入系統、不會直接改訂單。匯入檔要由你在系統的頁面上選取，檢查後自己按保存。
 
@@ -78,10 +79,16 @@ python3 -m pip install --user -r ~/.claude/skills/yfy-order-import/requirements.
 3. agent 會列出核對表：每個出貨日、每個太陽日的品項與數量，以及和表上總數的比對。請看一下數字對不對。
    - 它問「這是我們的哪個品項？」時，代表訂貨單上出現沒看過的品項，告訴它對應到哪個品項就好，它會記下來。
    - 它說數字對不上時，通常是對方的表本身有問題，照它指出的那幾列去確認。
-4. 核對沒問題後，它會產生匯入檔，放在訂貨單旁邊，檔名是「原檔名.訂單匯入.json」。
+4. 核對沒問題後，它會在訂貨單旁邊產生兩個檔案：
+   - 「原檔名.訂單匯入.json」：給系統匯入用（下一步選這個）。
+   - 「原檔名.整理.xlsx」：整理好的訂單表，給人看與列印。每個出貨日一頁：品項｜單品規格｜各太陽日｜合計，下面接百寶（有裸菜時再接裸菜）。
 5. 打開系統 → 永豐餘頁 →「訂單」分頁 → 按「匯入訂貨單」→ 選剛剛那個檔。
    頁面會跳到那一週，把數量和太陽日代號填好，狀態是「尚未保存」。
 6. 檢查、有換品項就改、勾轉型，最後按保存。
+
+要紙本時，用 Excel 打開「原檔名.整理.xlsx」直接列印就好（版面已經設成 A4 橫式、一天一頁）。
+注意：整理版是訂貨單當下的內容，之後在系統訂單頁換品項或改數量**不會**回寫到這份 Excel；
+重跑一次 skill 會覆蓋同名的整理版（跑之前先把 Excel 裡開著的那個檔關掉）。
 
 ### 不用 agent，自己直接跑也可以
 
@@ -89,7 +96,8 @@ python3 -m pip install --user -r ~/.claude/skills/yfy-order-import/requirements.
 python ~/.claude/skills/yfy-order-import/scripts/parse_yfy_order.py "訂貨單.xlsx"
 ```
 
-（macOS 用 `python3`。）螢幕上會印出核對表；成功的話匯入檔寫在訂貨單旁邊。加 `--out 路徑` 可以指定匯入檔的位置。
+（macOS 用 `python3`。）螢幕上會印出核對表；成功的話匯入檔與整理版 Excel 寫在訂貨單旁邊。
+加 `--out 路徑` 可以指定匯入檔的位置，加 `--print-out 路徑` 可以指定整理版 Excel 的位置。
 
 ## 更新（讓每台電腦一致）
 
@@ -119,6 +127,7 @@ python ~/.claude/skills/yfy-order-import/scripts/parse_yfy_order.py "訂貨單.x
 |---|---|
 | `SKILL.md` | 給 agent 看的操作說明 |
 | `scripts/parse_yfy_order.py` | 解析程式（只讀 Excel，不連資料庫） |
+| `scripts/print_sheet.py` | 把解析結果寫成整理版 Excel（列印用） |
 | `references/item-map.json` | 對方的項目代碼／品名 → 我們的品項 |
 | `references/format-notes.md` | 目前認得的訂貨單格式、遇過的變化 |
 | `references/import-format.md` | 匯入檔的格式 |
