@@ -1,0 +1,10 @@
+# 訂貨單與匯入檔含客戶資料，不進 repo
+*.xlsx
+*.xls
+*.訂單匯入.json
+~$*
+
+__pycache__/
+*.pyc
+.venv/
+.DS_Store

@@ -1,0 +1,4 @@
+interface:
+  display_name: "永豐餘訂貨單匯入"
+  short_description: "把永豐餘的每週訂貨單 Excel 轉成訂單頁的匯入檔"
+  default_prompt: "Use $yfy-order-import to turn this 永豐餘 order sheet into an import file for the 訂單 tab."

@@ -1,0 +1,342 @@
+{
+ "_comment": "永豐餘訂貨單的品項 → 品項主檔 item_id 的對照表（parse_yfy_order.py 使用）。codes 是對方的項目代碼（同一個品項的零售包與百寶包代碼不同，都列在同一個品項下）；customerNames 是對方的品名（比對時會先去掉「有機」與結尾的括號，例如「(零售)」），只用在沒有代碼的地方（百寶、裸菜）。ourName 只是給人看的。只能加入使用者確認過的對應，或對方品名和品項主檔的品名／出貨單品名完全相同的；遇到沒看過的代碼或品名先問使用者，不要猜。初版依 2026-11-27 的訂貨單（115Y11M5W）建立並由使用者確認；2026-12-02 依 115 年全年的訂貨單補上其他品項與代碼；同日使用者確認紅莧＝紅莧菜、芥藍＝芥藍菜、明眼菊苣＝菊苣。variants：永豐餘把我們的一個品項分成好幾種下單時（使用者 2026-12-02 說明：我們只有「羽衣」，永豐餘分捲葉、恐龍葉），各種列在那個品項底下；variant 是系統裡這個通路的細分編號（通路價格頁「這個通路的品名」的細分，初始資料 1 = 捲葉、2 = 恐龍葉），編號要和系統一致，不能自己編。",
+ "items": [
+  {
+   "itemId": 1,
+   "ourName": "皺葉白",
+   "customerNames": [
+    "小白菜"
+   ],
+   "codes": [
+    "FAA0213TWBZ"
+   ]
+  },
+  {
+   "itemId": 2,
+   "ourName": "荷葉白",
+   "customerNames": [
+    "荷葉白菜"
+   ],
+   "codes": [
+    "FAA0047TWBZ",
+    "FAA0241TWBZ"
+   ]
+  },
+  {
+   "itemId": 3,
+   "ourName": "黑葉白",
+   "customerNames": [
+    "黑葉白菜"
+   ],
+   "codes": [
+    "FAA0053TWBZ",
+    "FAA0245TWBZ"
+   ]
+  },
+  {
+   "itemId": 4,
+   "ourName": "青江菜",
+   "customerNames": [
+    "青江菜"
+   ],
+   "codes": [
+    "FAA0035TWBZ",
+    "FAA0298TWBZ"
+   ]
+  },
+  {
+   "itemId": 5,
+   "ourName": "甜菜心",
+   "customerNames": [
+    "甜菜心"
+   ],
+   "codes": [
+    "FAA0045TWBZ",
+    "FAA0239TWBZ"
+   ]
+  },
+  {
+   "itemId": 6,
+   "ourName": "小松菜",
+   "customerNames": [
+    "小松菜"
+   ],
+   "codes": [
+    "FAA0013TWBZ",
+    "FAA0215TWBZ"
+   ]
+  },
+  {
+   "itemId": 7,
+   "ourName": "廣島菜",
+   "customerNames": [
+    "廣島白菜",
+    "廣島菜"
+   ],
+   "codes": [
+    "FAA0065TWBZ",
+    "FAA0257TWBZ"
+   ]
+  },
+  {
+   "itemId": 8,
+   "ourName": "小芥菜",
+   "customerNames": [
+    "小芥菜"
+   ],
+   "codes": []
+  },
+  {
+   "itemId": 9,
+   "ourName": "芥藍菜",
+   "customerNames": [
+    "芥藍"
+   ],
+   "codes": [
+    "FAA0033TWBZ",
+    "FAA0231TWBZ"
+   ]
+  },
+  {
+   "itemId": 10,
+   "ourName": "塔菇菜",
+   "customerNames": [
+    "塌菜"
+   ],
+   "codes": [
+    "FAA0208TWBZ",
+    "FAA0271TWBZ"
+   ]
+  },
+  {
+   "itemId": 12,
+   "ourName": "京都水菜",
+   "customerNames": [
+    "京都水菜"
+   ],
+   "codes": [
+    "FAA0023TWBZ",
+    "FAA0294TWBZ"
+   ]
+  },
+  {
+   "itemId": 13,
+   "ourName": "奶白",
+   "customerNames": [
+    "奶油白菜"
+   ],
+   "codes": [
+    "FAA0162TWBZ",
+    "FAA0264TWBZ"
+   ]
+  },
+  {
+   "itemId": 15,
+   "ourName": "青松菜",
+   "customerNames": [
+    "青松菜"
+   ],
+   "codes": [
+    "FAA0286TWBZ"
+   ]
+  },
+  {
+   "itemId": 16,
+   "ourName": "味美菜",
+   "customerNames": [
+    "味美菜"
+   ],
+   "codes": [
+    "FAA0340TWBZ"
+   ]
+  },
+  {
+   "itemId": 18,
+   "ourName": "空心菜",
+   "customerNames": [
+    "空心菜"
+   ],
+   "codes": [
+    "FAA0029TWBZ",
+    "FAA0229TWBZ"
+   ]
+  },
+  {
+   "itemId": 19,
+   "ourName": "紅莧菜",
+   "customerNames": [
+    "紅莧",
+    "紅莧菜"
+   ],
+   "codes": [
+    "FAA0041TWBZ",
+    "FAA0235TWBZ"
+   ]
+  },
+  {
+   "itemId": 20,
+   "ourName": "白莧",
+   "customerNames": [
+    "白莧"
+   ],
+   "codes": [
+    "FAA0221TWBZ"
+   ]
+  },
+  {
+   "itemId": 21,
+   "ourName": "皇宮菜",
+   "customerNames": [
+    "皇宮菜"
+   ],
+   "codes": [
+    "FAA0039TWBZ",
+    "FAA0233TWBZ"
+   ]
+  },
+  {
+   "itemId": 22,
+   "ourName": "地瓜葉",
+   "customerNames": [
+    "地瓜葉"
+   ],
+   "codes": [
+    "FAA0223TWBZ"
+   ]
+  },
+  {
+   "itemId": 23,
+   "ourName": "山菠菜",
+   "customerNames": [
+    "菾菜"
+   ],
+   "codes": [
+    "FAA0055TWBZ",
+    "FAA0247TWBZ"
+   ]
+  },
+  {
+   "itemId": 24,
+   "ourName": "菠菜",
+   "customerNames": [
+    "菠菜"
+   ],
+   "codes": [
+    "FAA0243TWBZ"
+   ]
+  },
+  {
+   "itemId": 25,
+   "ourName": "蘿蔓",
+   "customerNames": [
+    "蘿蔓萵苣"
+   ],
+   "codes": [
+    "FAA0063TWBZ",
+    "FAA0255TWBZ"
+   ]
+  },
+  {
+   "itemId": 26,
+   "ourName": "福山",
+   "customerNames": [
+    "福山萵苣"
+   ],
+   "codes": [
+    "FAA0061TWBZ",
+    "FAA0253TWBZ"
+   ]
+  },
+  {
+   "itemId": 27,
+   "ourName": "A菜",
+   "customerNames": [
+    "A菜"
+   ],
+   "codes": [
+    "FAA0007TWBZ",
+    "FAA0209TWBZ"
+   ]
+  },
+  {
+   "itemId": 28,
+   "ourName": "山茼蒿",
+   "customerNames": [
+    "春菊"
+   ],
+   "codes": [
+    "FAA0037TWBZ",
+    "FAA0300TWBZ"
+   ]
+  },
+  {
+   "itemId": 29,
+   "ourName": "菊苣",
+   "customerNames": [
+    "明眼菊苣"
+   ],
+   "codes": [
+    "FAA0164TWBZ",
+    "FAA0265TWBZ"
+   ]
+  },
+  {
+   "itemId": 30,
+   "ourName": "茼蒿",
+   "customerNames": [
+    "茼蒿"
+   ],
+   "codes": [
+    "FAA0043TWBZ",
+    "FAA0354TWBZ"
+   ]
+  },
+  {
+   "itemId": 31,
+   "ourName": "九層塔",
+   "customerNames": [
+    "九層塔"
+   ],
+   "codes": []
+  },
+  {
+   "itemId": 32,
+   "ourName": "羽衣",
+   "customerNames": [],
+   "codes": [],
+   "variants": [
+    {
+     "variant": 1,
+     "name": "捲葉羽衣甘藍",
+     "customerNames": [
+      "捲葉羽衣甘藍"
+     ],
+     "codes": [
+      "FAA0384TWBZ",
+      "FAA0385TWBZ"
+     ]
+    },
+    {
+     "variant": 2,
+     "name": "恐龍葉羽衣甘藍",
+     "customerNames": [
+      "恐龍葉羽衣甘藍"
+     ],
+     "codes": [
+      "FAA0383TWBZ"
+     ]
+    }
+   ]
+  },
+  {
+   "itemId": 34,
+   "ourName": "香菜",
+   "customerNames": [
+    "芫荽"
+   ],
+   "codes": [
+    "FAG0068TWBZ"
+   ]
+  }
+ ]
+}
